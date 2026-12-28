@@ -11,7 +11,7 @@
   the latter is git-ignored and excluded from handoff zips.
 - Verbatim Reddit text is in the git repository: the raw and cleaned files, `03_extracted_comment_samples/`, and
   the excerpts in `Scripts/reddit_analysis/manual_review/`. They are committed so the pipeline can be rebuilt from
-  them, and the GitHub repository is private, open only to the research team. Handoff zips include them too.
+  them. Handoff zips include them too.
 - Reddit users are not the population of Saskatoon; describe results as "how safety is discussed on r/saskatoon".
 
 ## Describing places, not labelling people
@@ -53,7 +53,7 @@ stigmatization: Wacquant 2007; Meade 2021; Schwarze 2023, in `Reference/Literatu
   mkdir -p ~/.config/cpted_vision && chmod 700 ~/.config/cpted_vision
   $EDITOR ~/.config/cpted_vision/secrets.env && chmod 600 ~/.config/cpted_vision/secrets.env
   ```
-- **History.** From October 2026 until the November move, `.env` was committed to the private GitHub repository.
+- **History.** From October 2026 until the November move, `.env` was committed to the GitHub repository.
   Removing it from the current files does not remove it from git history, so everyone with access to the repository
   can still read those values. The history is not rewritten (that would change every commit ID again). The keys were
   moved in November 2026, not replaced: the values in the private file are the same ones that are in git history.
