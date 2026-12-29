@@ -126,7 +126,7 @@ All November figures are in `Docs/figures/mid_point_november/`; the October figu
 | To find | Open |
 |---|---|
 | The latest progress update | `Deliverables/2026-10_october_update/` (October). The November midpoint update is kept local until it is sent; `./flight` rebuilds it into `RESULTS_FINAL/EXECUTION-<n>/report/` |
-| The literature review (CPTED evidence, crime and perception, pilot sites) | [`Docs/literature review/Master_lit_review.docx`](Docs/literature%20review/Master_lit_review.docx) |
+| The literature review (CPTED evidence, crime and perception, pilot sites) | [`Docs/literature review/Master_lit_review.pdf`](Docs/literature%20review/Master_lit_review.pdf) |
 | How the whole study fits together, and how to run it | `Docs/workflow.md` |
 | The results, step by step, in notebooks | `Notebooks/` (start with `00_replicate_system.ipynb`) |
 | What has been checked, and how | `Docs/verification/october_2026_checks.md`; every number in the updates: `Docs/verification/` |
