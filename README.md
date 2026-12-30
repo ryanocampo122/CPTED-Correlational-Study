@@ -77,6 +77,10 @@ The segmentation model also counts street furniture in each side view. The examp
 
 ![Four views with each counted object boxed](Docs/figures/model_details/detection_examples.png)
 
+The segmentation and the counts together list everything the model found in each photo, not only the objects it counts. Across the 492 side views it found 52 of the 63 classes it knows, with a median of 13 in each view. The example below names everything it found in four of them, mistakes included.
+
+![Four side views with everything the model found in them named](Docs/figures/model_details/classification_examples.png)
+
 CLIP was meant to score the CPTED cues that have no segmentation class, such as graffiti, boarded windows and active storefronts, and to name each street's land use. On Downtown's streets it does not work. It marks boarded windows in 405 of the 492 views, although the labels find them in only 1 of 150, and its land-use label matches the labels in only 39% of views; its most common mistake is calling a shopping street surface parking. No CLIP output passes the label check, so none is used. The example below sets CLIP's answers beside the labels for four labelled views.
 
 ![Four labelled views with CLIP's answers](Docs/figures/model_details/clip_examples.png)
@@ -93,7 +97,7 @@ The full counts and every check are in [steps 3 to 5 of the pipeline document](D
 | Reddit data | Done (October) | 195 posts and 6,452 comments; every table reproduces exactly; 30 automatic checks pass |
 | Sample points | Done (October, refined in November) | 423 points on 218 segments; 11 points on bridges or freeways get no photo |
 | Street photos | Done (November) | no photos from summer 2026 exist, so each point uses its newest photo from 2020 on that faces along its street: 246 points on 121 of the 218 segments (225 photos from 2020, 21 from 2023) |
-| Image models | Done (November) | segmentation, object counts and CLIP scores for all 492 side views (two per point) |
+| Image models | Done (November; full classification added in December) | segmentation, object counts and CLIP scores for all 492 side views (two per point); a list of everything found in each view (52 of 63 classes) |
 | Accuracy check | Done (November) | 150 side views labelled and scored: street lights (F1 0.92) and seating (0.72) pass, both from the object counts; no CLIP cue passes, and CLIP's land-use label matches 39% of views; the second person's 30 views are next |
 | Crime hot spots | Done (November) | 255 of the 257 Downtown study-category records placed on segments; half of them lie on 11 segments |
 | Compare streets, crime and Reddit | Next (February–March 2027) | |
@@ -154,7 +158,7 @@ Scripts/
   crime_data/          cleans the SPS extract into study categories (clean_sps_crime.py); crime per segment (hotspots.py)
   climate_data/        ECCC download scripts behind Data/climate_2010_2025/
   cv_pilot/            sample points, Mapillary imagery, CLIP scoring, Reddit link (pilot.py)
-  cv_study/            November: full image set (images.py), segmentation/detection/CLIP (models.py), labelling (validation.py)
+  cv_study/            November: full image set (images.py), segmentation/detection/CLIP (models.py), everything in each photo (classify.py), labelling (validation.py)
   verification/        independent checks of every October claim
   reporting/           figures, report numbers, the October and November .docx builders
   make_handoff.sh      builds a shareable zip without credentials or private text
@@ -193,6 +197,7 @@ bash Scripts/reddit_analysis/run_all.sh reddit_2026-06-01_2026-08-31            
 .venv/bin/python Scripts/reporting/make_figures.py                                # rebuild figures
 .venv/bin/python Scripts/crime_data/hotspots.py                                   # crime per street segment
 .venv/bin/python Scripts/cv_study/models.py                                       # image models (~11 min)
+.venv/bin/python Scripts/cv_study/classify.py                                     # everything found in each photo (1 s)
 ```
 
 **Notebooks** (`Notebooks/`, see its README): open them in VS Code with the `.venv` kernel. They read `Data/` and

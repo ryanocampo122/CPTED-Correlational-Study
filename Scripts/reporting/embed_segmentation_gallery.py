@@ -7,8 +7,8 @@ CPTED Vision | Every segmented side view as a gallery in Docs/cv_pipeline.md
 Runs the segmentation model on all 492 side views again, the same way models.py does for the shares (the typical roof
 where the model missed the camera car, then the tree crowns re-checked), and saves a small picture of each: the photo
 on the left, the model's classes laid over it on the right, in the colours of fig12. Then it writes a gallery into
-Docs/cv_pipeline.md, with the three biggest shares from segmentation_shares.csv under each picture, and stops if the
-pictures and the published shares disagree. Only the text between the two markers below is replaced.
+Docs/cv_pipeline.md, with everything the model found in the view under each picture (classification.csv, made by
+classify.py), and stops if the pictures and the published shares disagree. Only the text between the two markers below is replaced.
 
 About 15 minutes on the Mac's GPU (the model runs once per view). With --text-only it rewrites only the gallery
 text from the small pictures already saved, in a few seconds.
@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "Scripts" / "cv_study"))
+from classify import plain  # noqa: E402
 from make_figures_november import MAIN_COLOURS, class_palette  # noqa: E402
 from models import (CAMERA_CAR_YEARS, CAMERA_VEHICLE_CLASSES, PanopticModel, class_map, fill_roof,  # noqa: E402
                     pick_device, refine_crowns, slug, typical_roofs)
@@ -117,16 +118,33 @@ def check_shares(label_map: np.ndarray, labels: list[str], published: pd.Series)
     return max(gaps)
 
 
-def caption(v: pd.Series, shares: pd.Series) -> str:
-    """The text under one picture: point, side and year, then the three biggest shares of the street scene.
+def load_classification() -> dict:
+    """classification.csv, split by side view.
+
+    :return: {(point_id, side): the view's rows, the biggest share first}
+    """
+    found = pd.read_csv(STUDY / "classification.csv")
+    return dict(list(found.groupby(["point_id", "side"], sort=False)))
+
+
+def caption(v: pd.Series, shares: pd.Series, found: pd.DataFrame) -> str:
+    """The text under one picture: point, side and year, then everything the model found, the biggest share first.
 
     :param v: the side view
     :param shares: this view's row of segmentation_shares.csv
+    :param found: this view's rows of classification.csv
     :return: the caption as HTML
     """
-    cols = [c for c in shares.index if c.startswith("share_") and c != "share_unlabelled"]
-    top = shares[cols].astype(float).nlargest(3)
-    words = ", ".join(f"{c[6:].replace('_', ' ')} {round(100 * s)}%" for c, s in top.items())
+    parts = []
+    # Go through the classes in the view
+    for i in range(len(found)):
+        row = found.iloc[i]
+        # Percent, or "<1%" (written for HTML) when it would round to 0
+        percent = f"{round(100 * row.share)}%" if row.share >= 0.005 else "&lt;1%"
+        # The number of objects in brackets, for the classes that are counted
+        number = "" if pd.isna(row.objects) else f" ({int(row.objects)})"
+        parts.append(f"{plain(row['class'])}{number} {percent}")
+    words = ", ".join(parts)
     roof = "<br><i>camera roof filled in</i>" if shares.camera_roof_filled_in == 1 else ""
     return f"{v.point_id} {v.side}, {v.capture_year}<br>{words}{roof}"
 
@@ -166,6 +184,7 @@ def write_doc(rows: list[tuple[pd.Series, str, str]], legend_path: Path) -> None
 def text_only() -> None:
     """Rewrite only the gallery text from the small pictures already saved, without running the model."""
     shares = pd.read_csv(STUDY / "segmentation_shares.csv").set_index(["point_id", "side"])
+    found = load_classification()
     rows = []
     for v in views().itertuples():
         # Every small picture must already exist
@@ -173,7 +192,8 @@ def text_only() -> None:
         if not path.exists():
             sys.exit(f"no small picture for {v.point_id} {v.side}; run without --text-only")
         view = pd.Series(v._asdict())
-        rows.append((view, str(path.relative_to(DOC.parent)), caption(view, shares.loc[(v.point_id, v.side)])))
+        rows.append((view, str(path.relative_to(DOC.parent)), caption(view, shares.loc[(v.point_id, v.side)],
+                                                                    found[(v.point_id, v.side)])))
     write_doc(rows, OUT / "legend.png")
 
 
@@ -185,6 +205,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     allv = views()
     shares = pd.read_csv(STUDY / "segmentation_shares.csv").set_index(["point_id", "side"])
+    found = load_classification()
     model = PanopticModel(pick_device())
     palette = class_palette(model.labels)
 
@@ -207,7 +228,7 @@ def main() -> None:
         path = OUT / f"{v.point_id}_{v.side}.jpg"
         small_picture(im, overlay, path)
         view = pd.Series(v._asdict())
-        rows.append((view, str(path.relative_to(DOC.parent)), caption(view, published)))
+        rows.append((view, str(path.relative_to(DOC.parent)), caption(view, published, found[(v.point_id, v.side)])))
         if k % 50 == 0:
             print(f"[segmentation gallery] {k}/{len(allv)} views")
     print(f"largest gap between a picture and its published shares: {worst:.5f}")

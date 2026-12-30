@@ -795,6 +795,12 @@ def stage_results(F: Flight) -> None:
               [("models", [py, CV_STUDY / "models.py", "--study", STUDY_IMAGES, "--out", study_rep])],
               note_fn=lambda: (lambda m: f"{m['views']} side views, {m['segments']} segments, {m['seconds'] // 60} min "
                                          f"on {m['device']}")(json.loads((study_rep / "models_meta.json").read_text())))
+    # Everything found in each view, from this run's model tables, or from the published ones if the models were skipped
+    tables = study_rep if (study_rep / "object_counts.csv").exists() else STUDY_IMAGES
+    F.run("study_classification", S, "Everything the model found in each study side view",
+          [("classify", [py, CV_STUDY / "classify.py", "--study", tables, "--out", study_rep])],
+          note_fn=lambda: f"{len(csv_rows(study_rep / 'classification.csv')):,} rows; tables from "
+                          f"{'this run' if tables == study_rep else 'Data/ (published)'}")
     # The blind sample is drawn again into this run; the labels are scored from a copy of the published,
     # labelled sheets (labels are added after the draw, so a fresh draw has none)
     val_scored = rep / "validation_scored"

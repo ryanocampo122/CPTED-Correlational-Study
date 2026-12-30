@@ -9,6 +9,7 @@ import pandas as pd
 
 # The study scripts under test
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import classify  # noqa: E402
 import images  # noqa: E402
 import models  # noqa: E402
 import validation  # noqa: E402
@@ -101,6 +102,50 @@ def test_segment_indicators_average_sides_then_points():
     assert seg.loc["S", "count_street_light"] == 2.0
     assert seg.loc["S", "n_points_with_image"] == 2 and bool(seg.loc["S", "transient_cues_covid_2020"])
     assert seg.loc["S", "typology_most_common"] == "a"
+
+
+def made_up_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Shares and counts for two views, in a different order in each table: a wall view and a street view."""
+    keys = {"segment_id": ["S", "S"], "image_id": [7, 7], "capture_year": [2020, 2020]}
+    # Every class at 0, then the few that are there
+    shares = pd.DataFrame({"point_id": ["P2", "P1"], **keys, "side": ["left", "left"]})[classify.KEYS]
+    for name, _ in classify.CLASSES:
+        shares[f"share_{classify.slug(name)}"] = 0.0
+    shares["share_building"] = [0.5, 0.9]
+    shares["share_traffic_sign_front"] = [0.02, 0.0]
+    shares["share_pole"] = [0.5, 0.0]
+    counts = pd.DataFrame({"point_id": ["P1", "P2"], **keys, "side": ["left", "left"]})[classify.KEYS]
+    counts["count_pole"] = [0, 3]
+    # A street light so small that its share rounds to 0
+    counts["count_street_light"] = [1, 0]
+    return shares, counts
+
+
+def test_classify_lists_everything_in_each_view():
+    """Every class with a share or a counted object is listed, the biggest first; the rest are not."""
+    found = classify.classify(*made_up_tables())
+    first, second = found[found.point_id == "P1"], found[found.point_id == "P2"]
+    # P1: a wall and a street light counted with a share of 0; P2: building before pole (equal shares, by name)
+    assert list(first["class"]) == ["Building", "Street Light"]
+    assert list(second["class"]) == ["Building", "Pole", "Traffic Sign (Front)"]
+    # Counted classes carry their number, the others are empty
+    assert list(first.objects.fillna(-1)) == [-1, 1] and list(second.objects.fillna(-1)) == [-1, 3, -1]
+
+
+def test_classification_summary_covers_all_63_classes():
+    """One row per class, found or not; the mean share is over all views."""
+    summary = classify.summarise(classify.classify(*made_up_tables()), views=2).set_index("class")
+    assert len(summary) == len(classify.CLASSES) == 63
+    assert summary.loc["Building", "views"] == 2 and summary.loc["Building", "mean_share"] == 0.7
+    assert summary.loc["Pole", "mean_share"] == 0.25 and summary.loc["Pole", "objects_counted"] == 3
+    assert summary.loc["Boat", "views"] == 0 and pd.isna(summary.loc["Boat", "objects_counted"])
+
+
+def test_classify_uses_the_same_names_as_the_models():
+    """The class names give the same columns as models.py, and every counted class is in the list."""
+    names = [name for name, _ in classify.CLASSES]
+    assert all(classify.slug(name) == models.slug(name) for name in names)
+    assert all(name in names for name in models.OBJECT_CLASSES)
 
 
 def test_kappa():

@@ -20,6 +20,8 @@ freeway-type roads are excluded. Made by `Scripts/cv_study/images.py`; the model
 | `run_meta.json` | the rule, the counts and the capture dates in local time |
 | `segmentation_shares.csv` | one row per side view (492): share of the street scene in each of the 63 Mapillary Vistas classes, `share_unlabelled`, and `camera_vehicle_share_of_picture` (the camera's car, left out of every share) |
 | `object_counts.csv` | one row per side view: street-furniture objects found (street lights, poles, people, cars, benches, trash cans, CCTV cameras, ...) |
+| `classification.csv` | one row per side view and class present (6,339 rows): everything the model found in the view, with its group, its share of the street scene and, for the 15 counted classes, the number of objects; made by `Scripts/cv_study/classify.py` from the two tables above |
+| `classification_summary.csv` | one row per class (63): how many views it is in, its average and largest share, objects counted |
 | `clip_scores.csv` | one row per side view: CLIP land-use type (top two, probabilities, low-confidence flag) and the nine cue probabilities |
 | `segment_indicators.csv` | one row per street segment with an image (121): shares and cue probabilities averaged over both sides and then the points, objects per point, image years, a COVID-2020 flag for people and cars, the most common land-use type |
 | `models_meta.json` | models and pinned revisions, settings, device and run time |

@@ -1,0 +1,96 @@
+{
+ "note": "Object boxes for the four example views, in pixels of the 1024 x 768 side view (left, top, right, bottom). 'counted': read off the boxed pictures in Docs/figures/detection_all, to within about 5 pixels; draw_classification.py checks that there is one for every object in object_counts.csv. 'not_counted': the outline of a region of a class that models.py does not count, read off the saved class map. fig12_row: the row of fig12_segmentation_examples.png that shows the view (null: only the small picture in Docs/figures/segmentation_all exists).",
+ "views": [
+  {
+   "point_id": "P0146",
+   "side": "right",
+   "street": "2nd Avenue North",
+   "fig12_row": 1,
+   "counted": [
+    {"class": "Pole", "box": [260, 475, 273, 536]},
+    {"class": "Street Light", "box": [712, 268, 727, 286]},
+    {"class": "Billboard", "box": [52, 274, 377, 334]},
+    {"class": "Billboard", "box": [1, 308, 34, 341]},
+    {"class": "Bike Rack", "box": [646, 465, 685, 535]}
+   ],
+   "not_counted": [
+    {"class": "Manhole", "box": [414, 521, 515, 555]}
+   ]
+  },
+  {
+   "point_id": "P0261",
+   "side": "right",
+   "street": "19th Street East",
+   "fig12_row": 2,
+   "counted": [
+    {"class": "Pole", "box": [478, 3, 518, 619]},
+    {"class": "Pole", "box": [125, 432, 135, 513]},
+    {"class": "Pole", "box": [3, 432, 14, 511]},
+    {"class": "Street Light", "box": [504, 257, 539, 278]},
+    {"class": "Bench", "box": [700, 424, 770, 506]},
+    {"class": "Bench", "box": [633, 398, 678, 421]},
+    {"class": "Bench", "box": [808, 412, 844, 435]},
+    {"class": "Trash Can", "box": [751, 407, 772, 450]}
+   ],
+   "not_counted": [
+    {"class": "Traffic Sign (Front)", "box": [489, 344, 518, 390]},
+    {"class": "Traffic Sign (Front)", "box": [505, 395, 561, 432]},
+    {"class": "Traffic Sign (Front)", "box": [57, 384, 83, 414]}
+   ]
+  },
+  {
+   "point_id": "P0423",
+   "side": "right",
+   "street": "Idylwyld Drive South",
+   "fig12_row": 3,
+   "counted": [
+    {"class": "Pole", "box": [336, 54, 386, 491]},
+    {"class": "Pole", "box": [834, 3, 936, 422]},
+    {"class": "Pole", "box": [276, 357, 288, 461]},
+    {"class": "Billboard", "box": [282, 329, 327, 415]},
+    {"class": "Billboard", "box": [369, 276, 381, 367]},
+    {"class": "Car", "box": [451, 394, 477, 408]},
+    {"class": "Car", "box": [554, 421, 991, 578]},
+    {"class": "Car", "box": [561, 397, 970, 468]},
+    {"class": "Car", "box": [910, 426, 971, 442]},
+    {"class": "Car", "box": [963, 430, 1021, 446]}
+   ],
+   "not_counted": [
+    {"class": "Banner", "box": [814, 137, 844, 264]},
+    {"class": "Banner", "box": [334, 0, 380, 56]}
+   ]
+  },
+  {
+   "point_id": "P0107",
+   "side": "left",
+   "street": "21st Street East",
+   "fig12_row": null,
+   "counted": [
+    {"class": "Pole", "box": [169, 121, 377, 480]},
+    {"class": "Pole", "box": [520, 51, 549, 546]},
+    {"class": "Pole", "box": [317, 290, 338, 407]},
+    {"class": "Pole", "box": [354, 445, 363, 475]},
+    {"class": "Pole", "box": [296, 485, 316, 533]},
+    {"class": "Pole", "box": [311, 521, 339, 589]},
+    {"class": "Pole", "box": [393, 566, 432, 666]},
+    {"class": "Pole", "box": [617, 645, 665, 766]},
+    {"class": "Street Light", "box": [284, 149, 319, 181]},
+    {"class": "Street Light", "box": [963, 78, 991, 96]},
+    {"class": "Street Light", "box": [301, 288, 312, 301]},
+    {"class": "Traffic Light", "box": [81, 210, 114, 265]},
+    {"class": "Traffic Light", "box": [329, 319, 355, 364]},
+    {"class": "Traffic Light", "box": [354, 363, 368, 389]},
+    {"class": "Billboard", "box": [692, 25, 732, 269]},
+    {"class": "Billboard", "box": [760, 303, 881, 346]},
+    {"class": "Billboard", "box": [879, 296, 1021, 331]},
+    {"class": "Car", "box": [296, 387, 316, 408]}
+   ],
+   "not_counted": [
+    {"class": "Manhole", "box": [145, 576, 213, 597]},
+    {"class": "Manhole", "box": [337, 516, 392, 537]},
+    {"class": "Traffic Sign (Front)", "box": [119, 234, 166, 273]},
+    {"class": "Traffic Sign (Front)", "box": [332, 281, 379, 294]}
+   ]
+  }
+ ]
+}

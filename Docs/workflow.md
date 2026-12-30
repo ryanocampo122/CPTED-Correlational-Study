@@ -104,6 +104,7 @@ done
 .venv/bin/python Scripts/crime_data/hotspots.py
 .venv/bin/python Scripts/cv_study/images.py                    # or --recrop-to <folder> to re-cut offline
 .venv/bin/python Scripts/cv_study/models.py
+.venv/bin/python Scripts/cv_study/classify.py                  # everything found in each view, from the two tables
 .venv/bin/python Scripts/cv_study/validation.py sample
 .venv/bin/python Scripts/cv_study/validation.py score
 
